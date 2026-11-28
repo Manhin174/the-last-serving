@@ -1,0 +1,5 @@
+// Short, original pitched cues; audio is unlocked by a real button or key, never fetched.
+let ctx,on=true;
+const phrases={step:[[176,.06]],wait:[[130,.09]],hop:[[240,.06],[390,.07],[540,.10]],corn:[[392,.08],[523,.13]],door:[[261,.08],[329,.08],[392,.16]],caught:[[246,.12],[207,.13],[146,.26]],win:[[330,.10],[392,.12],[494,.10],[659,.28]],arm:[[420,.07]],block:[[105,.08]]};
+export function ring(event){if(!on)return;try{ctx??=new AudioContext();if(ctx.state==='suspended')void ctx.resume().catch(()=>{});let t=ctx.currentTime+.008;for(const [f,d] of phrases[event]??phrases.step){const o=ctx.createOscillator(),g=ctx.createGain();o.type=event==='caught'?'triangle':'sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.91,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.10,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d+.05);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d+.06);t+=d*.85}}catch{/* The game remains playable without an audio device. */}}
+export function toggleSound(){on=!on;if(on)ring('arm');return on}
